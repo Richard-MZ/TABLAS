@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b6cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tablas de multiplicar">
+<title>Tablas de multiplicar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6f6ff;--card:#fff;--ink:#1b2559;--muted:#5a6592;--key:#fff;--key-edge:#b9d6f2;--act:#3b6cff;--act-ink:#fff;--ta:#ffd24d;--tb:#5ad1b0;--tile-ink:#1b2559;--good:#12823b;--bad:#d1242f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141a3a;--card:#1f2756;--ink:#f2f4ff;--muted:#a9b3e6;--key:#2b3570;--key-edge:#18204a;--act:#7aa0ff;--act-ink:#101638;--good:#5be08c;--bad:#ff8a8f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141a3a;--card:#1f2756;--ink:#f2f4ff;--muted:#a9b3e6;--key:#2b3570;--key-edge:#18204a;--act:#7aa0ff;--act-ink:#101638;--good:#5be08c;--bad:#ff8a8f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka","Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{height:100%;max-width:480px;margin:0 auto;padding:12px 16px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:500}
+.card{background:var(--card);border-radius:24px;padding:18px 12px;text-align:center;box-shadow:0 4px 0 var(--key-edge)}
+.q{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(2.6rem,12vw,3.6rem);font-weight:600}
+.t{min-width:1.4em;padding:.05em .12em;border-radius:.3em;color:var(--tile-ink)}
+.a{background:var(--ta)}.b{background:var(--tb)}
+.ans{display:inline-block;min-width:4ch;height:1.3em;line-height:1.3em;margin-top:12px;padding:0 .4em;font-size:3rem;font-weight:600;border-bottom:4px solid var(--key-edge)}
+.fb{min-height:1.6em;margin-top:8px;font-size:1.4rem;font-weight:600}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.pad{flex:1;min-height:0;max-height:400px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px}
+button{font:inherit;border:0;border-radius:18px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:var(--key);color:var(--ink);font-size:2rem;font-weight:600;box-shadow:0 4px 0 var(--key-edge)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-edge)}
+button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.del{font-size:1.6rem}
+.ok,.big{background:var(--act);color:var(--act-ink)}
+.big{flex:none;height:72px;font-size:1.6rem;margin-top:auto}
+.grade{margin-top:6px;font-size:clamp(2.6rem,13vw,3.6rem);font-weight:700}
+.score{font-size:1.5rem;font-weight:500}
+.rev{flex:1;min-height:0;overflow:auto;text-align:left}
+.rev h2{margin:0 0 6px;font-size:1.4rem}
+.rev ul{margin:0;padding:0;list-style:none}
+.rev li{padding:8px 0;border-bottom:2px dashed var(--key-edge);font-size:1.5rem}
+.rev li span{color:var(--muted);font-size:1.1rem}
+.rev p{margin:8px 0;font-size:1.5rem;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app');
+const $=id=>document.getElementById(id);
+const G=[[29,'FATAL','😵','var(--bad)'],[49,'MUY MAL','😟','#f76707'],[69,'MAL','😐','#d9a000'],[89,'BIEN','🙂','var(--good)'],[100,'MUY BIEN','🎉','var(--good)']];
+let Q,i,hits,fails,val,done,scr;
+
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+
+function start(){
+  const p=[];
+  for(let a=1;a<=10;a++)for(let b=a;b<=10;b++)p.push(Math.random()<.5?[a,b]:[b,a]);
+  Q=shuffle(p).slice(0,10);i=0;hits=0;fails=[];ask();
+}
+
+function ask(){
+  scr='game';val='';done=false;
+  const[a,b]=Q[i];
+  app.innerHTML=
+    `<div class="top"><span>Pregunta ${i+1} de 10</span><span>Aciertos: <b id="h">${hits}</b></span></div>`+
+    `<div class="card"><div class="q"><span class="t a">${a}</span>×<span class="t b">${b}</span>= ?</div>`+
+    `<div class="ans" id="ans"></div><div class="fb" id="fb" aria-live="polite"></div></div>`+
+    `<div class="pad" id="ctl">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}`+
+    `<button class="del" data-k="C" aria-label="Borrar">⌫</button><button data-k="0">0</button><button class="ok" data-k="OK">OK</button></div>`;
+}
+
+function msg(t,c){const f=$('fb');f.textContent=t;f.className='fb '+(c||'')}
+
+function press(k){
+  if(done)return;
+  if(k==='OK')return check();
+  val=k==='C'?val.slice(0,-1):(val.length<3?val+k:val);
+  $('ans').textContent=val;
+  msg('','');
+}
+
+function check(){
+  if(!val)return msg('Escribe un número','bad');
+  const[a,b]=Q[i],r=a*b,n=+val;
+  done=true;
+  if(n===r){hits++;msg('¡Correcto!','good')}
+  else{fails.push({a,b,r,n});msg(`Incorrecto: ${a} × ${b} = ${r}`,'bad')}
+  $('h').textContent=hits;
+  $('ctl').outerHTML=`<button class="big" data-a="next">${i<9?'Siguiente':'Ver resultado'}</button>`;
+}
+
+function next(){i++;i<10?ask():result()}
+
+function result(){
+  scr='end';
+  const p=hits*10,g=G.find(x=>p<=x[0]);
+  app.innerHTML=
+    `<div class="card"><div class="score">Aciertos: ${hits} de 10 (${p} %)</div><div class="grade" style="color:${g[3]}">${g[2]} ${g[1]}</div></div>`+
+    `<div class="card rev"><h2>Para repasar</h2>`+
+    (fails.length?`<ul>${fails.map(f=>`<li>${f.a} × ${f.b} = <b>${f.r}</b> <span>(pusiste ${f.n})</span></li>`).join('')}</ul>`:`<p class="good">¡Todas correctas! ¡Enhorabuena!</p>`)+
+    `</div><button class="big" data-a="again">Jugar otra vez</button>`;
+}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k!==undefined)press(b.dataset.k);
+  else if(b.dataset.a==='next')next();
+  else if(b.dataset.a==='again')start();
+});
+
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(scr==='game'&&/^\d$/.test(e.key))press(e.key);
+  else if(scr==='game'&&e.key==='Backspace')press('C');
+  else if(e.key==='Enter'){
+    e.preventDefault();
+    if(scr==='end')start();else if(done)next();else press('OK');
+  }
+});
+
+start();
+</script>
+</body>
+</html>
