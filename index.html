@@ -19,29 +19,49 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:"Fredoka","Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #app{height:100%;max-width:480px;margin:0 auto;padding:12px 16px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
-.top{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:500}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:1rem;font-weight:500}
 .card{background:var(--card);border-radius:24px;padding:18px 12px;text-align:center;box-shadow:0 4px 0 var(--key-edge)}
+.card h1{margin:0 0 4px;font-size:2rem}
+.card h2,.card h3{margin:0 0 8px}
+.card p{margin:6px 0}
 .q{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(2.6rem,12vw,3.6rem);font-weight:600}
 .t{min-width:1.4em;padding:.05em .12em;border-radius:.3em;color:var(--tile-ink)}
 .a{background:var(--ta)}.b{background:var(--tb)}
 .ans{display:inline-block;min-width:4ch;height:1.3em;line-height:1.3em;margin-top:12px;padding:0 .4em;font-size:3rem;font-weight:600;border-bottom:4px solid var(--key-edge)}
 .fb{min-height:1.6em;margin-top:8px;font-size:1.4rem;font-weight:600}
-.good{color:var(--good)}.bad{color:var(--bad)}
+.good{color:var(--good)}.bad{color:var(--bad)}.muted{color:var(--muted)}
 .pad{flex:1;min-height:0;max-height:400px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px}
 button{font:inherit;border:0;border-radius:18px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:var(--key);color:var(--ink);font-size:2rem;font-weight:600;box-shadow:0 4px 0 var(--key-edge)}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-edge)}
-button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-.del{font-size:1.6rem}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.del{font-size:1.2rem}
 .ok,.big{background:var(--act);color:var(--act-ink)}
 .big{flex:none;height:72px;font-size:1.6rem;margin-top:auto}
-.grade{margin-top:6px;font-size:clamp(2.6rem,13vw,3.6rem);font-weight:700}
+.btn{flex:none;height:60px;font-size:1.3rem}
+.ub{flex:none;height:64px;font-size:1.6rem}
+.mini{flex:none;height:44px;padding:0 16px;font-size:1rem;font-weight:500}
+.mini.danger{background:transparent;color:var(--bad);box-shadow:none;border:2px solid var(--bad)}
+.big.danger{background:var(--bad);color:var(--act-ink)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+input,textarea{width:100%;box-sizing:border-box;font:inherit;font-size:1.6rem;padding:12px;border-radius:14px;border:3px solid var(--key-edge);background:var(--bg);color:var(--ink);text-align:center}
+textarea{font-size:1rem;text-align:left}
+.grade{margin-top:6px;font-size:clamp(2.4rem,12vw,3.4rem);font-weight:700}
 .score{font-size:1.5rem;font-weight:500}
 .rev{flex:1;min-height:0;overflow:auto;text-align:left}
-.rev h2{margin:0 0 6px;font-size:1.4rem}
-.rev ul{margin:0;padding:0;list-style:none}
-.rev li{padding:8px 0;border-bottom:2px dashed var(--key-edge);font-size:1.5rem}
+.rev ul{margin:0 0 10px;padding:0;list-style:none}
+.rev li{padding:8px 0;border-bottom:2px dashed var(--key-edge);font-size:1.3rem}
 .rev li span{color:var(--muted);font-size:1.1rem}
-.rev p{margin:8px 0;font-size:1.5rem;font-weight:600}
+.top .mini{padding:0 12px}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-5deg)}100%{transform:scale(1)}}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.pop{animation:pop .45s ease}.shake{animation:shake .4s ease}.gpop{animation:pop .7s ease}
+.st{position:fixed;font-style:normal;font-size:1.6rem;pointer-events:none;animation:burst .8s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(1.3);opacity:0}}
+.cfbox{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.cf{position:absolute;top:-16px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+@media (prefers-reduced-motion:reduce){.pop,.shake,.gpop{animation:none}.st{display:none}}
 </style>
 </head>
 <body>
@@ -49,29 +69,159 @@ button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 <script>
 const app=document.getElementById('app');
 const $=id=>document.getElementById(id);
+const KEY='tablasMultiplicar.v1';
 const G=[[29,'FATAL','😵','var(--bad)'],[49,'MUY MAL','😟','#f76707'],[69,'MAL','😐','#d9a000'],[89,'BIEN','🙂','var(--good)'],[100,'MUY BIEN','🎉','var(--good)']];
-let Q,i,hits,fails,val,done,scr;
-
+let DB={users:[]},canSave=true,cur=null,Q,i,hits,fails,val,done,scr;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const grade=h=>G.find(x=>h*10<=x[0]);
+const fecha=d=>new Date(d).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+function load(){try{const t=localStorage.getItem(KEY);if(t){const d=JSON.parse(t);if(d&&Array.isArray(d.users))DB=d}fx=localStorage.getItem(KEY+'.fx')!=='0'}catch(e){canSave=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){canSave=false}}
+function msg(t,c){const f=$('fb');if(f){f.textContent=t;f.className='fb '+(c||'')}}
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+
+function home(){
+  scr='home';cur=null;
+  app.innerHTML=`<div class="card"><h1>🧮 Tablas de multiplicar</h1><p class="muted">${DB.users.length?'¿Quién juega?':'Crea un usuario para empezar'}</p></div>`+
+    (canSave?'':`<p class="bad">Este navegador no permite guardar datos: los usuarios se perderán al cerrar.</p>`)+
+    `<div class="list">${DB.users.map((u,k)=>`<button class="ub" data-u="${k}">${esc(u.name)}</button>`).join('')}</div>`+
+    `<button class="big" data-a="new">Crear usuario</button><div class="row"><button class="mini" data-a="backup">Copia de seguridad</button>${fxHtml()}</div>`;
+}
+
+function newUser(){
+  scr='new';
+  app.innerHTML=`<div class="card"><h2>Nuevo usuario</h2><input id="nm" maxlength="12" placeholder="Escribe un apodo" autocomplete="off"><div class="fb bad" id="fb"></div></div>`+
+    `<button class="big" data-a="create">Crear</button>`+(DB.users.length?`<button class="mini" data-a="home">Cancelar</button>`:'');
+  $('nm').focus();
+}
+
+function create(){
+  const n=$('nm').value.trim();
+  if(!n)return msg('Escribe un nombre','bad');
+  if(DB.users.some(u=>u.name.toLowerCase()===n.toLowerCase()))return msg('Ese nombre ya existe','bad');
+  DB.users.push({name:n,games:[]});save();cur=DB.users.length-1;userScr();
+}
+
+function userScr(){
+  scr='user';
+  const u=DB.users[cur],n=u.games.length;
+  app.innerHTML=`<div class="card"><div class="score">Hola,</div><div class="grade" style="color:var(--act)">${esc(u.name)}</div><div class="muted">${n} ${n==1?'partida guardada':'partidas guardadas'}</div></div>`+
+    `<button class="big" data-a="play">Jugar</button><button class="btn" data-a="hist">Historial</button><button class="btn" data-a="home">Cambiar de usuario</button>`+
+    `<div class="row">${fxHtml()}</div><div class="row"><button class="mini danger" data-a="delh">Borrar historial</button><button class="mini danger" data-a="delu">Borrar usuario</button></div>`;
+}
+
+function hist(){
+  scr='hist';
+  const u=DB.users[cur],g=u.games;let body;
+  if(!g.length)body='<p>Aún no hay partidas. ¡A jugar!</p>';
+  else{
+    const avg=(g.reduce((s,x)=>s+x.h,0)/g.length).toFixed(1).replace('.',','),cnt={};
+    g.forEach(x=>x.f.forEach(([a,b])=>{const k=Math.min(a,b)+'x'+Math.max(a,b);cnt[k]=(cnt[k]||0)+1}));
+    const top=Object.entries(cnt).sort((x,y)=>y[1]-x[1]).slice(0,5);
+    body=`<p>Media: <b>${avg}</b> aciertos de 10 en ${g.length} ${g.length==1?'partida':'partidas'}</p>`+
+      (top.length?`<h3>Las que más se fallan</h3><ul>${top.map(([k,c])=>{const[a,b]=k.split('x');return`<li>${a} × ${b} = <b>${a*b}</b> <span>(${c} ${c==1?'vez':'veces'})</span></li>`}).join('')}</ul>`:'')+
+      `<h3>Últimas partidas</h3><ul>${g.slice().reverse().slice(0,20).map(x=>{const r=grade(x.h);return`<li><span>${fecha(x.d)}</span> <b style="color:${r[3]}">${x.h}/10</b> ${r[2]} ${r[1]}</li>`}).join('')}</ul>`;
+  }
+  app.innerHTML=`<div class="card"><h2>Historial de ${esc(u.name)}</h2></div><div class="card rev">${body}</div><button class="big" data-a="user">Volver</button>`;
+}
+
+function confirmDel(k){
+  scr='confirm';
+  const u=DB.users[cur];
+  app.innerHTML=`<div class="card"><h2>${k==='h'?'¿Borrar el historial':'¿Borrar el usuario'} de ${esc(u.name)}?</h2><p>${k==='u'?'Se borrarán también todas sus partidas. ':''}No se puede deshacer.</p></div>`+
+    `<button class="big danger" data-a="yes${k}">Sí, borrar</button><button class="btn" data-a="user">Cancelar</button>`;
+}
+
+function backup(){
+  scr='backup';
+  app.innerHTML=`<div class="card" style="text-align:left"><h2>Copia de seguridad</h2><p>Para guardar: pulsa «Mostrar copia» y copia el texto. Para cargar: pega el texto aquí y pulsa «Cargar copia».</p><textarea id="tx" rows="6"></textarea><div class="fb" id="fb"></div></div>`+
+    `<button class="big" data-a="show">Mostrar copia</button><button class="btn" data-a="load">Cargar copia</button><button class="mini" data-a="home">Volver</button>`;
+}
+
+function show(){
+  const t=$('tx');t.value=JSON.stringify(DB);t.select();
+  let c=false;try{c=document.execCommand('copy')}catch(e){}
+  msg(c?'Copiado. Guárdalo en un lugar seguro':'Selecciona todo el texto y cópialo','good');
+}
+
+function merge(d){
+  let add=0;
+  for(const u of d.users){
+    if(!u||typeof u.name!=='string'||!Array.isArray(u.games))continue;
+    const nm=u.name.trim().slice(0,12);if(!nm)continue;
+    let t=DB.users.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+    if(!t){t={name:nm,games:[]};DB.users.push(t)}
+    const have=new Set(t.games.map(x=>x.d));
+    for(const x of u.games){
+      if(!x||!Number.isFinite(x.d)||!(x.h>=0&&x.h<=10)||!Array.isArray(x.f)||have.has(x.d))continue;
+      t.games.push({d:x.d,h:Math.round(x.h),f:x.f.filter(y=>Array.isArray(y)&&y.length===3&&y.every(Number.isFinite)).slice(0,10)});
+      have.add(x.d);add++;
+    }
+    t.games.sort((p,q)=>p.d-q.d);
+  }
+  save();return add;
+}
+
+function loadBackup(){
+  try{
+    const d=JSON.parse($('tx').value);
+    if(!d||!Array.isArray(d.users))throw 0;
+    const n=merge(d);
+    msg(n?`Cargadas ${n} partidas nuevas`:'No había partidas nuevas','good');
+  }catch(e){msg('El texto no es una copia válida','bad')}
+}
+
+let fx=true,AC=null,streak=0;
+const fxText=ico=>(fx?'🔊':'🔇')+(ico?'':fx?' Sonido: sí':' Sonido: no');
+const fxHtml=ico=>`<button class="mini fxb" data-ico="${ico?1:0}" data-a="fx" aria-label="Sonido y vibración">${fxText(ico)}</button>`;
+function ctx(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,d,type,v){const c=ctx();if(!c||!fx)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function vib(p){if(fx&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
+function anim(s,c){const e=document.querySelector(s);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
+function burst(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const a=document.querySelector('.ans');if(!a)return;
+  const r=a.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  for(let k=0;k<10;k++){const s=document.createElement('i'),g=Math.random()*6.28,d=70+Math.random()*70;
+    s.className='st';s.textContent=['⭐','✨','💫'][k%3];
+    s.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(g)*d}px;--dy:${Math.sin(g)*d}px`;
+    document.body.appendChild(s);setTimeout(()=>s.remove(),900)}
+}
+function toggleFx(){fx=!fx;try{localStorage.setItem(KEY+'.fx',fx?'1':'0')}catch(e){}document.querySelectorAll('.fxb').forEach(b=>b.textContent=fxText(b.dataset.ico==='1'));if(fx)tone(880,0,.15,'triangle')}
+function sfx(k){
+  if(k==='ok'){const r=2**(Math.min(streak-1,6)/6);[[659,0,.15],[880,.1,.15],[1319,.2,.35]].forEach(n=>tone(n[0]*r,n[1],n[2],'triangle'));if(streak>2)[[1568,.3,.12],[1976,.4,.12],[2349,.5,.12],[3136,.6,.3]].forEach(n=>tone(n[0],n[1],n[2],'sine',.1));vib(streak>2?[80,40,80,40,160]:[70,30,70])}
+  else{tone(247,0,.25,'sine',.14);tone(196,.18,.4,'sine',.12);vib([140,60,140])}
+}
+const J=[[[262,0,.35],[330,.35,.35],[392,.7,.35],[523,1.05,.9],[196,1.05,.9]],[[294,0,.3],[349,.3,.3],[440,.6,.3],[392,.9,.3],[523,1.2,.9],[262,1.2,.9]],[[330,0,.25],[392,.25,.25],[523,.5,.25],[494,.75,.25],[587,1,.25],[659,1.25,.9],[330,1.25,.9]],[[392,0,.15],[494,.15,.15],[587,.3,.15],[784,.45,.2],[587,.7,.15],[784,.85,.15],[988,1,.9],[392,1,.9],[494,1,.9]],[[523,0,.14],[523,.16,.14],[523,.32,.14],[659,.5,.25],[784,.78,.25],[1047,1.05,.3],[784,1.4,.15],[988,1.58,.15],[1175,1.76,.15],[1568,1.95,1],[523,1.95,1],[659,1.95,1],[784,1.95,1]]];
+function confetti(n){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cols=['#ffd24d','#5ad1b0','#3b6cff','#ff7ab6','#f76707'],box=document.createElement('div');
+  box.className='cfbox';
+  for(let k=0;k<(n||36);k++){const s=document.createElement('i');s.className='cf';s.style.cssText=`left:${Math.random()*100}%;background:${cols[k%5]};animation-delay:${Math.random()*.8}s;animation-duration:${2+Math.random()*1.5}s`;box.appendChild(s)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),4200);
+}
+function finale(h){
+  const k=G.indexOf(grade(h));
+  J[k].forEach(n=>tone(n[0],n[1],n[2],'triangle',.2));
+  vib(k===4?[100,50,100,50,100,50,300]:k===3?[100,60,200]:120);if(k>=3)confetti(k===4?60:24);
+}
 
 function start(){
   const p=[];
   for(let a=1;a<=10;a++)for(let b=a;b<=10;b++)p.push(Math.random()<.5?[a,b]:[b,a]);
-  Q=shuffle(p).slice(0,10);i=0;hits=0;fails=[];ask();
+  Q=shuffle(p).slice(0,10);i=0;hits=0;fails=[];streak=0;ask();
 }
 
 function ask(){
   scr='game';val='';done=false;
   const[a,b]=Q[i];
   app.innerHTML=
-    `<div class="top"><span>Pregunta ${i+1} de 10</span><span>Aciertos: <b id="h">${hits}</b></span></div>`+
+    `<div class="top"><span><button class="mini" data-a="user">Salir</button> ${fxHtml(1)}</span><span>Pregunta ${i+1} de 10</span><span>Aciertos: <b id="h">${hits}</b></span></div>`+
     `<div class="card"><div class="q"><span class="t a">${a}</span>×<span class="t b">${b}</span>= ?</div>`+
     `<div class="ans" id="ans"></div><div class="fb" id="fb" aria-live="polite"></div></div>`+
     `<div class="pad" id="ctl">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}`+
-    `<button class="del" data-k="C" aria-label="Borrar">⌫</button><button data-k="0">0</button><button class="ok" data-k="OK">OK</button></div>`;
+    `<button class="del" data-k="C" aria-label="Borrar">⌫ Borrar</button><button data-k="0">0</button><button class="ok" data-k="OK">OK</button></div>`;
 }
-
-function msg(t,c){const f=$('fb');f.textContent=t;f.className='fb '+(c||'')}
 
 function press(k){
   if(done)return;
@@ -85,8 +235,8 @@ function check(){
   if(!val)return msg('Escribe un número','bad');
   const[a,b]=Q[i],r=a*b,n=+val;
   done=true;
-  if(n===r){hits++;msg('¡Correcto!','good')}
-  else{fails.push({a,b,r,n});msg(`Incorrecto: ${a} × ${b} = ${r}`,'bad')}
+  if(n===r){hits++;streak++;msg(streak>2?`¡Correcto! 🔥 Racha de ${streak}`:'¡Correcto!','good');sfx('ok');anim('.q','pop');burst()}
+  else{fails.push({a,b,r,n});msg(`Incorrecto: ${a} × ${b} = ${r}`,'bad');streak=0;sfx('no');anim('.ans','shake')}
   $('h').textContent=hits;
   $('ctl').outerHTML=`<button class="big" data-a="next">${i<9?'Siguiente':'Ver resultado'}</button>`;
 }
@@ -95,32 +245,43 @@ function next(){i++;i<10?ask():result()}
 
 function result(){
   scr='end';
-  const p=hits*10,g=G.find(x=>p<=x[0]);
+  const p=hits*10,g=grade(hits),u=DB.users[cur];
+  u.games.push({d:Date.now(),h:hits,f:fails.map(f=>[f.a,f.b,f.n])});
+  if(u.games.length>200)u.games.shift();
+  setTimeout(()=>finale(hits),300);
+  save();
   app.innerHTML=
-    `<div class="card"><div class="score">Aciertos: ${hits} de 10 (${p} %)</div><div class="grade" style="color:${g[3]}">${g[2]} ${g[1]}</div></div>`+
+    `<div class="card"><div class="score">Aciertos: ${hits} de 10 (${p} %)</div><div class="grade gpop" style="color:${g[3]}">${g[2]} ${g[1]}</div></div>`+
     `<div class="card rev"><h2>Para repasar</h2>`+
     (fails.length?`<ul>${fails.map(f=>`<li>${f.a} × ${f.b} = <b>${f.r}</b> <span>(pusiste ${f.n})</span></li>`).join('')}</ul>`:`<p class="good">¡Todas correctas! ¡Enhorabuena!</p>`)+
-    `</div><button class="big" data-a="again">Jugar otra vez</button>`;
+    `</div><button class="big" data-a="play">Jugar otra vez</button><button class="mini" data-a="user">Salir</button>`;
 }
+
+const A={fx:toggleFx,new:newUser,home,create,play:start,hist,user:userScr,backup,show,load:loadBackup,next,
+  delh:()=>confirmDel('h'),delu:()=>confirmDel('u'),
+  yesh:()=>{DB.users[cur].games=[];save();userScr()},
+  yesu:()=>{DB.users.splice(cur,1);save();home()}};
 
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.k!==undefined)press(b.dataset.k);
-  else if(b.dataset.a==='next')next();
-  else if(b.dataset.a==='again')start();
+  const d=b.dataset;if(fx)ctx();
+  if(d.k!==undefined)press(d.k);
+  else if(d.u!==undefined){cur=+d.u;userScr()}
+  else if(d.a&&A[d.a])A[d.a]();
 });
 
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
-  if(scr==='game'&&/^\d$/.test(e.key))press(e.key);
-  else if(scr==='game'&&e.key==='Backspace')press('C');
-  else if(e.key==='Enter'){
-    e.preventDefault();
-    if(scr==='end')start();else if(done)next();else press('OK');
-  }
+  if(scr==='game'){
+    if(/^\d$/.test(e.key))press(e.key);
+    else if(e.key==='Backspace')press('C');
+    else if(e.key==='Enter'){e.preventDefault();done?next():press('OK')}
+  }else if(scr==='end'&&e.key==='Enter'){e.preventDefault();start()}
+  else if(scr==='new'&&e.key==='Enter'){e.preventDefault();create()}
 });
 
-start();
+load();
+home();
 </script>
 </body>
 </html>
